@@ -1747,8 +1747,7 @@ body { line-height: 1.5; letter-spacing: 0; }
                     <span class="top-pill-label">LINK</span>
                     <span class="top-pill-value" id="link-station-readout">ISTRAC-BLR // LOCKED</span>
                     <span class="panel-badge"
-                        title="Orbital physics and telemetry are mathematically simulated using Keplerian propagation">SIMULATED
-                        ENGINE</span>
+                        title="Orbital physics and telemetry are mathematically simulated using Keplerian propagation">SIM</span>
                 </div>
 
                 <div class="top-pill">
@@ -4103,6 +4102,234 @@ body { line-height: 1.5; letter-spacing: 0; }
         // Start the single unified Mission Control & 3D Earth Animation Loop
         animate();
     </script>
+<style id="panel-manager-css">
+/* ---- Panel manager: hide, restore and full-size focus view for every panel ---- */
+.pm-hidden { display: none !important; }
+.pm-ctl { display: inline-flex; gap: 4px; margin-left: 8px; flex: none; }
+.pm-ctl.pm-float { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 30; margin: 0; padding: 3px; border-radius: 10px; background: rgba(4, 10, 24, 0.7); backdrop-filter: blur(8px); opacity: .55; transition: opacity .2s; }
+.pm-ctl.pm-float:hover, .pm-ctl.pm-float:focus-within { opacity: 1; }
+.pm-btn { display: inline-grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 8px; cursor: pointer; color: var(--text-secondary, #b9c8e2); background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14); transition: background .15s, color .15s, border-color .15s; }
+.pm-btn:hover { color: #fff; background: rgba(56, 189, 248, 0.22); border-color: rgba(125, 211, 252, 0.6); }
+.pm-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pm-backdrop { position: fixed; inset: 0; z-index: 890; background: rgba(2, 6, 16, 0.8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.glass-panel.pm-focused { position: fixed !important; z-index: 900; top: 64px; bottom: 18px; left: 0; right: 0; margin: 0 auto; width: min(880px, calc(100vw - 24px)); height: auto; max-height: none; overflow: auto; display: flex; flex-direction: column; background: rgba(8, 18, 38, 0.97); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7); }
+.glass-panel.pm-focused.pm-wide { width: min(1320px, calc(100vw - 24px)); }
+.glass-panel.pm-focused > .panel-header { position: sticky; top: 0; z-index: 5; background: rgba(8, 18, 38, 0.98); padding: 14px 18px 12px; }
+.glass-panel.pm-focused .panel-title { font-size: 16px; }
+.glass-panel.pm-focused > :not(.panel-header):not(.pm-ctl) { zoom: 1.22; }
+.glass-panel.pm-focused.pm-wide > :not(.panel-header):not(.pm-ctl) { zoom: 1.1; }
+.glass-panel.pm-focused.earth-viewport-panel > :not(.pm-ctl) { zoom: 1; }
+.glass-panel.pm-focused.earth-viewport-panel #earth-canvas-wrap { min-height: 0; height: 100%; }
+@media (max-width: 720px) { .glass-panel.pm-focused { top: 56px; bottom: 10px; } .glass-panel.pm-focused > :not(.panel-header):not(.pm-ctl) { zoom: 1 !important; } }
+.pm-dock { position: fixed; left: 16px; bottom: 16px; z-index: 800; font-family: inherit; }
+.pm-toggle { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; cursor: pointer; font: 600 12.5px inherit; color: #eaf3ff; background: rgba(8, 18, 38, 0.92); border: 1px solid rgba(125, 211, 252, 0.45); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55); }
+.pm-toggle:hover { border-color: #7dd3fc; }
+.pm-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pm-count { padding: 1px 7px; border-radius: 999px; background: rgba(56, 189, 248, 0.2); font-size: 11px; }
+.pm-menu { position: absolute; left: 0; bottom: 46px; width: 290px; max-height: min(70vh, 460px); overflow: auto; padding: 10px; border-radius: 14px; background: rgba(8, 18, 38, 0.97); border: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65); }
+.pm-menu[hidden] { display: none; }
+.pm-menu h3 { margin: 2px 4px 8px; font-size: 13px; color: #fff; }
+.pm-row { display: flex; align-items: center; gap: 8px; padding: 6px 6px; border-radius: 8px; font-size: 13px; color: #dbe8ff; }
+.pm-row:hover { background: rgba(255, 255, 255, 0.06); }
+.pm-row label { display: flex; align-items: center; gap: 9px; flex: 1; cursor: pointer; min-width: 0; }
+.pm-row input { accent-color: #38bdf8; width: 16px; height: 16px; flex: none; }
+.pm-row.off label { color: #8195b8; text-decoration: line-through; }
+.pm-foot { display: flex; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.pm-foot button { flex: 1; padding: 7px 8px; font-size: 12px; border-radius: 8px; cursor: pointer; color: #eaf3ff; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(125, 211, 252, 0.4); }
+.pm-foot button:hover { background: rgba(56, 189, 248, 0.28); }
+.pm-empty { grid-column: 1 / -1; padding: 46px 20px; text-align: center; color: #b9c8e2; border: 1px dashed rgba(255, 255, 255, 0.22); border-radius: 14px; font-size: 14px; }
+</style>
+<script id="panel-manager-js">
+(function () {
+    var KEY = 'cosmosis-mc-hidden-panels-v1';
+    var ws = document.querySelector('.workspace');
+    if (!ws) return;
+    var panels = [].slice.call(document.querySelectorAll('.left-column > article.glass-panel, .center-column > article.glass-panel, .center-bottom-row > article.glass-panel, .right-column > article.glass-panel'));
+    var colSel = { L: '.left-column', C: '.center-column', R: '.right-column' };
+    var WIDE = /earth-viewport-panel/;
+    var ICON_FOCUS = '<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+    var ICON_CLOSE = '<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+    var ICON_HIDE = '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.700 9.700 0 0 0 4.200-1M9.900 9.900a3 3 0 0 0 4.200 4.200"/></svg>';
+    var hidden = {};
+    try { (JSON.parse(localStorage.getItem(KEY) || '[]') || []).forEach(function (k) { hidden[k] = true; }); } catch (e) { }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(Object.keys(hidden).filter(function (k) { return hidden[k]; }))); } catch (e) { } }
+
+    panels.forEach(function (p, i) {
+        var t = p.querySelector('.panel-title');
+        p._id = 'p' + i;
+        p._title = t ? t.textContent.trim() : '3D Earth View';
+        p._col = p.closest('.left-column') ? 'L' : p.closest('.right-column') ? 'R' : 'C';
+        if (p.querySelector('#earth-canvas-wrap') || p.classList.contains('earth-viewport-panel') || p.closest('.center-bottom-row')) p.classList.add('pm-wide');
+        var ctl = document.createElement('div');
+        ctl.className = 'pm-ctl';
+        ctl.innerHTML = '<button type="button" class="pm-btn" data-act="focus" title="Full view" aria-label="Open ' + p._title + ' in full view">' + ICON_FOCUS + '</button>' +
+            '<button type="button" class="pm-btn" data-act="hide" title="Hide this panel" aria-label="Hide ' + p._title + '">' + ICON_HIDE + '</button>';
+        var head = p.querySelector(':scope > .panel-header');
+        if (head) head.appendChild(ctl); else { ctl.classList.add('pm-float'); p.appendChild(ctl); }
+        ctl.addEventListener('click', function (e) {
+            var b = e.target.closest('.pm-btn'); if (!b) return;
+            e.stopPropagation();
+            if (b.dataset.act === 'hide') setHidden(p, true);
+            else toggleFocus(p);
+        });
+    });
+
+    var backdrop = document.createElement('div');
+    backdrop.className = 'pm-backdrop pm-hidden';
+    document.body.appendChild(backdrop);
+    var focused = null;
+    function reflow() { requestAnimationFrame(function () { window.dispatchEvent(new Event('resize')); }); }
+    function toggleFocus(p) {
+        if (focused) {
+            focused.classList.remove('pm-focused');
+            var fb = focused.querySelector('[data-act="focus"]');
+            if (fb) { fb.innerHTML = ICON_FOCUS; fb.title = 'Full view'; }
+            var was = focused; focused = null;
+            backdrop.classList.add('pm-hidden'); document.body.style.overflow = '';
+            reflow();
+            if (was === p) return;
+        }
+        focused = p;
+        p.classList.add('pm-focused');
+        var b = p.querySelector('[data-act="focus"]');
+        if (b) { b.innerHTML = ICON_CLOSE; b.title = 'Close full view (Esc)'; }
+        backdrop.classList.remove('pm-hidden'); document.body.style.overflow = 'hidden';
+        p.scrollTop = 0; reflow();
+    }
+    backdrop.addEventListener('click', function () { if (focused) toggleFocus(focused); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && focused) toggleFocus(focused); });
+
+    var empty = document.createElement('div');
+    empty.className = 'pm-empty pm-hidden';
+    empty.textContent = 'All panels are hidden. Open the Panels menu at the bottom left and switch some back on.';
+    ws.appendChild(empty);
+
+    function setHidden(p, h) {
+        if (h && focused === p) toggleFocus(p);
+        hidden[p._id] = h; save(); layout(); renderMenu();
+    }
+
+    function layout() {
+        var W = window.innerWidth, vis = { L: 0, C: 0, R: 0 }, total = 0;
+        panels.forEach(function (p) {
+            var h = !!hidden[p._id];
+            p.classList.toggle('pm-hidden', h);
+            if (!h) { vis[p._col]++; total++; }
+        });
+        var center = document.querySelector(colSel.C), bottom = center && center.querySelector('.center-bottom-row');
+        var earth = panels.filter(function (p) { return p.classList.contains('earth-viewport-panel'); })[0];
+        if (center) center.style.gridTemplateRows = earth && hidden[earth._id] ? 'auto' : '';
+        if (bottom) {
+            var bv = panels.filter(function (p) { return p.parentNode === bottom && !hidden[p._id]; }).length;
+            bottom.classList.toggle('pm-hidden', bv === 0);
+            bottom.style.gridTemplateColumns = bv === 1 ? '1fr' : '';
+        }
+        ['L', 'C', 'R'].forEach(function (k) { var el = document.querySelector(colSel[k]); if (el) el.classList.toggle('pm-hidden', vis[k] === 0); });
+        empty.classList.toggle('pm-hidden', total > 0);
+        var shown = ['L', 'C', 'R'].filter(function (k) { return vis[k] > 0; });
+        var changed = shown.length < 3;
+        ['L', 'C', 'R'].forEach(function (k) { var el = document.querySelector(colSel[k]); if (el) el.style.gridColumn = (changed && W >= 1121 && W < 1600) ? 'auto' : ''; });
+        if (!changed || W < 1121) { ws.style.gridTemplateColumns = ''; }
+        else {
+            var side = W >= 1600 ? { L: 'minmax(310px,340px)', R: 'minmax(340px,380px)' } : { L: 'minmax(300px,330px)', R: 'minmax(320px,360px)' };
+            var tr = shown.map(function (k) { return k === 'C' ? 'minmax(0,1fr)' : (shown.indexOf('C') < 0 ? 'minmax(300px,1fr)' : side[k]); });
+            ws.style.gridTemplateColumns = (W >= 1600 ? '196px ' : '') + tr.join(' ');
+        }
+        var c = document.getElementById('pm-count'); if (c) c.textContent = total + '/' + panels.length;
+        reflow();
+    }
+
+    var dock = document.createElement('div');
+    dock.className = 'pm-dock';
+    dock.innerHTML = '<div class="pm-menu" id="pm-menu" hidden></div>' +
+        '<button type="button" class="pm-toggle" id="pm-toggle" aria-expanded="false" aria-controls="pm-menu"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Panels <span class="pm-count" id="pm-count"></span></button>';
+    document.body.appendChild(dock);
+    var menu = dock.querySelector('#pm-menu'), tog = dock.querySelector('#pm-toggle');
+    function renderMenu() {
+        menu.innerHTML = '<h3>Show or hide panels</h3>' + panels.map(function (p) {
+            var off = !!hidden[p._id];
+            return '<div class="pm-row' + (off ? ' off' : '') + '"><label><input type="checkbox" data-id="' + p._id + '"' + (off ? '' : ' checked') + '>' + p._title + '</label>' +
+                (off ? '' : '<button type="button" class="pm-btn" data-focus="' + p._id + '" title="Full view" aria-label="Open ' + p._title + ' in full view">' + ICON_FOCUS + '</button>') + '</div>';
+        }).join('') + '<div class="pm-foot"><button type="button" data-all="show">Show all</button><button type="button" data-all="hide">Hide all</button></div>';
+    }
+    menu.addEventListener('click', function (e) {
+        var f = e.target.closest('[data-focus]'), a = e.target.closest('[data-all]');
+        if (f) { var pf = panels.filter(function (p) { return p._id === f.dataset.focus; })[0]; menu.hidden = true; tog.setAttribute('aria-expanded', 'false'); if (pf) toggleFocus(pf); }
+        else if (a) { panels.forEach(function (p) { hidden[p._id] = a.dataset.all === 'hide'; }); save(); layout(); renderMenu(); }
+    });
+    menu.addEventListener('change', function (e) {
+        var id = e.target.dataset && e.target.dataset.id; if (!id) return;
+        var p = panels.filter(function (x) { return x._id === id; })[0];
+        if (p) setHidden(p, !e.target.checked);
+    });
+    tog.addEventListener('click', function () { menu.hidden = !menu.hidden; tog.setAttribute('aria-expanded', String(!menu.hidden)); });
+    document.addEventListener('click', function (e) { if (!menu.hidden && !dock.contains(e.target)) { menu.hidden = true; tog.setAttribute('aria-expanded', 'false'); } });
+    window.addEventListener('resize', function () { clearTimeout(layout._t); layout._t = setTimeout(function () { if (!focused) layout(); }, 120); });
+    renderMenu(); layout();
+})();
+</script>
+<style id="ui-clarity">
+/* ---- Clarity pass: one calm top bar, a clean side nav, and simple segmented tabs ---- */
+/* Top bar: three zones (brand | mission status | actions), every control the same height */
+.topbar { min-height: 58px; padding: 9px 16px; gap: 16px; flex-wrap: nowrap; align-items: center; }
+.topbar .brand-section { flex: none; gap: 12px; }
+.topbar .brand-sub { display: none; }
+.topbar .brand-title { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.topbar .topbar-center { flex: 1 1 auto; min-width: 0; width: auto; justify-content: center; gap: 10px; overflow: visible; }
+.topbar .topbar-right { flex: none; gap: 8px; }
+.topbar .top-pill, .topbar .top-action-btn, .topbar .operator-chip { height: 38px; box-sizing: border-box; border-radius: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14); }
+.topbar .top-action-btn:hover, .topbar .operator-chip:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(125, 211, 252, 0.5); }
+.topbar .top-pill-label { font-size: 11px; color: var(--text-muted); }
+.topbar .top-pill-value { font-size: 13px; color: #fff; }
+.topbar .mission-selector { max-width: 220px; text-overflow: ellipsis; }
+.topbar .operator-role { display: none; }
+.topbar .top-pill .panel-badge { padding: 2px 7px; font-size: 10.5px; }
+@media (max-width: 1400px) { .topbar .operator-info { display: none; } .topbar .top-action-btn span:not(.notif-badge) { display: none; } }
+@media (max-width: 1120px) { .topbar { flex-wrap: wrap; } .topbar .topbar-center { order: 3; flex: 1 1 100%; justify-content: flex-start; overflow-x: auto; } }
+
+/* Side nav: same look everywhere, only the layout changes (list on wide screens, strip on narrower ones) */
+.sidebar .nav-item svg { width: 18px; height: 18px; flex: none; }
+.sidebar .nav-item-left { gap: 10px; }
+.sidebar .nav-item { border: 0; box-shadow: none; background: transparent; color: var(--text-secondary); }
+.sidebar .nav-item:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.sidebar .nav-item.active { background: rgba(56, 189, 248, 0.16); color: #fff; font-weight: 600; }
+.sidebar .nav-pill:not(.alert) { display: none; }
+.sidebar .nav-pill.alert { min-width: 20px; padding: 1px 6px; border-radius: 999px; text-align: center; font-size: 11px; background: #ef4444; color: #fff; }
+.sidebar .sim-disclaimer-text { display: none; }
+@media (min-width: 1600px) {
+    .sidebar { padding: 14px 10px; }
+    .sidebar .nav-group { gap: 4px; }
+    .sidebar .nav-section-label { font-family: var(--font-sans); font-size: 12px; letter-spacing: .3px; text-transform: none; color: var(--text-muted); padding: 10px 12px 4px; }
+    .sidebar .nav-item { height: 40px; padding: 0 12px; font-size: 14px; border-radius: 10px; }
+    .sidebar .nav-item.active { box-shadow: inset 3px 0 0 var(--cyan); }
+}
+@media (max-width: 1599px) {
+    .sidebar { padding: 6px 10px; gap: 6px; align-items: center; }
+    .sidebar .nav-group { gap: 4px; align-items: center; flex-wrap: nowrap; }
+    .sidebar .nav-section-label { display: block; font-size: 0; padding: 0; margin: 0 8px !important; width: 1px; height: 24px; background: rgba(255, 255, 255, 0.2); flex: none; }
+    .sidebar .nav-group > .nav-section-label:first-child { display: none; }
+    .sidebar .nav-item { height: 38px; padding: 0 14px; font-size: 13.5px; border-radius: 10px; white-space: nowrap; }
+    .sidebar .nav-item.active { box-shadow: inset 0 -2px 0 var(--cyan); }
+}
+
+/* Tabs: one segmented control style for every tab row */
+.telemetry-tabs-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: 10px 12px 6px; padding: 3px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.06); }
+.panel-tabs { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); }
+.telem-tab, .tab-btn { height: 30px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); font-family: var(--font-sans); font-size: 12.5px; font-weight: 500; line-height: 1; white-space: nowrap; }
+.telem-tab { padding: 0 2px; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.telem-tab:hover, .tab-btn:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+.telem-tab.active, .tab-btn.active { background: rgba(56, 189, 248, 0.3); color: #fff; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(125, 211, 252, 0.55); }
+
+/* Panel headers: title on the left, status + view controls on the right, tabs on their own full-width row */
+.panel-header { flex-wrap: wrap; row-gap: 8px; justify-content: flex-start; }
+.panel-header > .panel-title-group { margin-right: auto; }
+.panel-header > .panel-tabs { order: 3; flex: 1 1 100%; }
+.panel-header > .panel-tabs .tab-btn { flex: 1; }
+.panel-header > .pm-ctl { order: 2; }
+.pm-btn { width: 24px; height: 24px; border-color: transparent; background: transparent; opacity: .6; }
+.glass-panel:hover .pm-btn, .pm-btn:focus-visible { opacity: 1; }
+@media (hover: none) { .pm-btn { opacity: 1; } }
+</style>
 </body>
 
 </html>
