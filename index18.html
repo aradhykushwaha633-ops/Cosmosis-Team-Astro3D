@@ -517,18 +517,6 @@
             pointer-events: none;
         }
 
-        .status-readout {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.66rem;
-            letter-spacing: 0.15em;
-            color: rgba(190, 220, 255, 0.58);
-            line-height: 1.7;
-        }
-
-        .status-readout strong {
-            color: var(--argon-cyan);
-            font-weight: 500;
-        }
 
         .nav-cluster {
             display: flex;
@@ -689,9 +677,6 @@
                 bottom: 20px;
             }
 
-            .status-readout {
-                display: none;
-            }
 
             .nav-cluster {
                 width: 100%;
@@ -742,6 +727,44 @@
             outline: 2px solid #6ef3d6;
             outline-offset: 3px
         }
+        /* ---- Story panel: readable glass backing so text never fights the 3D scene ---- */
+        .story-stage {
+            padding: 20px 22px 18px;
+            border-radius: 18px;
+            background: linear-gradient(150deg, rgba(5, 11, 24, 0.80), rgba(3, 7, 16, 0.62));
+            border: 1px solid rgba(0, 240, 255, 0.16);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+            touch-action: pan-y;
+        }
+        .story-stage .story-title { font-size: clamp(1.45rem, 2.5vw, 2.15rem); overflow-wrap: anywhere; }
+        .story-stage .story-body { font-size: 0.92rem; text-shadow: none; }
+        .story-stage .telemetry-grid { background: none; border: 0; border-top: 1px solid rgba(0, 240, 255, 0.16); border-radius: 0; padding: 12px 0 0; backdrop-filter: none; }
+        .story-stage .tele-item { min-width: 0; }
+        .story-stage .tele-val { font-size: 0.8rem; overflow-wrap: anywhere; line-height: 1.25; }
+        .story-stage .tele-label { overflow-wrap: anywhere; }
+        .bottom-dock { justify-content: flex-end; }
+
+        /* ---- Pangaea section (Tectonics chapter) ---- */
+        .pangaea-card { display: block; margin-top: 14px; padding: 12px 0 0; border-top: 1px solid rgba(255, 190, 85, 0.28); pointer-events: auto; }
+        .pangaea-card[hidden] { display: none; }
+        .pg-head { font-family: 'Orbitron', sans-serif; font-size: 0.76rem; font-weight: 700; color: var(--argon-gold); letter-spacing: 0.04em; margin-bottom: 8px; }
+        .pg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+        .pg-tab { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; padding: 6px 4px; border-radius: 8px; cursor: pointer; color: var(--text-dim); background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14); }
+        .pg-tab:hover { border-color: var(--argon-gold); color: #fff; }
+        .pg-tab[aria-selected="true"] { background: rgba(255, 190, 85, 0.16); border-color: var(--argon-gold); color: #fff; }
+        .pg-tab:focus-visible { outline: 2px solid var(--argon-gold); outline-offset: 2px; }
+        .pg-cap { display: none; font-size: 0.8rem; line-height: 1.5; color: var(--text-dim); margin-top: 8px; }
+        .pangaea-card[data-stage="1"] .pg-c1, .pangaea-card[data-stage="2"] .pg-c2, .pangaea-card[data-stage="3"] .pg-c3 { display: block; }
+        .pg-cap b { color: #fff; font-weight: 500; }
+        .pg-time { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--text-dim); }
+        .pg-time b { color: var(--argon-gold); font-weight: 500; min-width: 138px; }
+        .pg-bar { flex: 1; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
+        .pg-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffbe55, #00f0ff); }
+        .pg-play { margin-top: 10px; padding: 7px 12px; border-radius: 9px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: #fff; background: rgba(255, 190, 85, 0.14); border: 1px solid rgba(255, 190, 85, 0.5); }
+        .pg-play:hover { background: rgba(255, 190, 85, 0.28); }
+        .pg-play:focus-visible { outline: 2px solid var(--argon-gold); outline-offset: 2px; }
     </style>
 <script src="script9.js"></script>
 <script src="script8.js" defer></script>
@@ -814,15 +837,24 @@
                 <div class="tele-val" id="tele-v3">4.54<span>Gyr</span></div>
             </div>
         </div>
+
+        <section class="pangaea-card" id="pangaea-card" data-stage="1" hidden aria-label="Pangaea and the supercontinent split">
+            <div class="pg-head">WATCH THE LAND SPLIT IN 3D</div>
+            <div class="pg-tabs" role="tablist">
+                <button class="pg-tab" role="tab" data-stage="1" aria-selected="true" type="button">1 · Pangaea</button>
+                <button class="pg-tab" role="tab" data-stage="2" aria-selected="false" type="button">2 · Rifting</button>
+                <button class="pg-tab" role="tab" data-stage="3" aria-selected="false" type="button">3 · The split</button>
+            </div>
+            <div class="pg-time"><b id="pg-ma">250 million yrs ago</b><div class="pg-bar"><i id="pg-fill"></i></div></div>
+            <p class="pg-cap pg-c1"><b>About 300 to 200 million years ago</b> every continent was joined into one single landmass, Pangaea, surrounded by one world ocean.</p>
+            <p class="pg-cap pg-c2"><b>About 200 million years ago</b> heat from the mantle thinned the crust and rifts tore through Pangaea, letting the Tethys Sea push in from the east.</p>
+            <p class="pg-cap pg-c3"><b>Pangaea split in two:</b> Laurasia in the north (North America, Europe, Asia) and Gondwanaland in the south (South America, Africa, India, Antarctica, Australia). India later broke away and drifted north into Asia.</p>
+            <button class="pg-play" id="pg-play" type="button">&#8634; Replay the breakup</button>
+        </section>
     </main>
 
     <!-- Bottom Action Dock -->
     <footer class="bottom-dock">
-        <div class="status-readout">
-            <div>MODE: <strong>COSMOSIS 3D CINEMA</strong> // CLICK INDIA ON GLOBE OR BUTTON</div>
-            <div>CONTROLS: <strong>MOVE FORWARD</strong> | <strong>SPACE / →</strong> | <strong>INDIA FOCUS</strong>
-            </div>
-        </div>
 
         <div class="nav-cluster">
             <button class="btn-back" id="btn-back" type="button" title="Previous Chapter" disabled>←</button>
@@ -1983,7 +2015,7 @@
                 coords: 'SIM.TECTONIC // SUBDUCTION VEINS',
                 tele: [['PLATES', '7 MAJOR', 'CRUST'], ['DRIFT RATE', '4.2', 'cm/yr'], ['RING OF FIRE', '40,000', 'km']],
                 camPos: [-1.1, 0.4, 5.2], lookAt: [-0.55, 0, 0], fov: 42, sun: [0.7, 0.2, 0.65],
-                sim: { tectonic: 1.0, seismic: 1.0, heatTint: 0.2, cities: 0.8 }
+                sim: { pangaea: 1.0, heatTint: 0.1, cities: 0 }
             },
             {
                 name: 'HYDROSPHERE', kicker: '10 / 20 — BLUE ENGINE', title: 'LIQUID ARCHITECTURE',
@@ -2138,7 +2170,7 @@
 
         const camTarget = new THREE.Vector3(-0.75, 0.15, 0);
         const simState = {
-            split: 0, lava: 0, tectonic: 0, ice: 0, bio: 0, thermal: 0,
+            split: 0, lava: 0, tectonic: 0, pangaea: 0, ice: 0, bio: 0, thermal: 0,
             magneto: 0, wind: 0, aurora: 0, debris: 0, comets: 0, seismic: 0,
             atmoShell: 0, bioParts: 0, axis: 0, rings: 0, iss: 0,
             asteroid: 0, arcs: 0, beams: 0, sats: 0, moon: 0, tidal: 0,
@@ -2196,6 +2228,138 @@
         const btnIcon = document.getElementById('btn-icon');
         const indiaBtn = document.getElementById('india-btn');
         const indiaBtnLabel = document.getElementById('india-btn-label');
+        // ---- 3D Pangaea breakup layer (Tectonics chapter) ----
+        const pg = { t: 0 };
+        const pgMat = new THREE.ShaderMaterial({
+            uniforms: { uT: { value: 0 }, uAlpha: { value: 0 }, uTime: { value: 0 }, uSunDir: { value: sunDir.clone() } },
+            vertexShader: `varying vec3 vLocalPos; varying vec3 vNormalWorld; varying vec3 vPosWorld;
+        void main(){ vLocalPos=position; vec4 wp=modelMatrix*vec4(position,1.0); vPosWorld=wp.xyz; vNormalWorld=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*wp; }`,
+            fragmentShader: `
+        varying vec3 vLocalPos; varying vec3 vNormalWorld; varying vec3 vPosWorld;
+        uniform float uT; uniform float uAlpha; uniform float uTime; uniform vec3 uSunDir;
+        float hash3(vec3 p){ p=fract(p*0.3183099+0.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+        float noise3(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
+          return mix(mix(mix(hash3(i+vec3(0,0,0)),hash3(i+vec3(1,0,0)),f.x),mix(hash3(i+vec3(0,1,0)),hash3(i+vec3(1,1,0)),f.x),f.y),
+                     mix(mix(hash3(i+vec3(0,0,1)),hash3(i+vec3(1,0,1)),f.x),mix(hash3(i+vec3(0,1,1)),hash3(i+vec3(1,1,1)),f.x),f.y),f.z); }
+        float fbm(vec3 x){ float v=0.0, a=0.5; for(int i=0;i<4;i++){ v+=a*noise3(x); x=x*2.03+vec3(1.7,9.2,3.1); a*=0.5; } return v; }
+        mat3 rotAxis(vec3 a, float ang){ float c=cos(ang), s=sin(ang), t=1.0-c;
+          return mat3(t*a.x*a.x+c, t*a.x*a.y+s*a.z, t*a.x*a.z-s*a.y,
+                      t*a.x*a.y-s*a.z, t*a.y*a.y+c, t*a.y*a.z+s*a.x,
+                      t*a.x*a.z+s*a.y, t*a.y*a.z-s*a.x, t*a.z*a.z+c); }
+        float latOf(vec3 q){ return asin(clamp(q.y,-1.0,1.0)); }
+        float latB(vec3 q){ float lon=atan(q.z,q.x); return 0.04+0.12*sin(lon*2.0+0.6)+(fbm(q*2.3)-0.5)*0.16; }
+        float shape(vec3 q){
+          float lon=atan(q.z,q.x), lat=latOf(q);
+          float e=(lon*lon)/(0.98*0.98)+(lat*lat)/(1.28*1.28);
+          float bay=length(vec2((lon-0.92)/0.6,(lat-0.02)/0.34));
+          return min(1.0-e,bay-1.0)+(fbm(q*3.2)-0.5)*0.55;
+        }
+        void main(){
+          vec3 p=normalize(vLocalPos);
+          float e=smoothstep(0.0,1.0,uT);
+          float aN=0.42*e, aS=-0.50*e, yN=0.22*e, yS=-0.18*e;
+          vec3 pN=rotAxis(vec3(0,0,1),-aN)*(rotAxis(vec3(0,1,0),-yN)*p);
+          vec3 pS=rotAxis(vec3(0,0,1),-aS)*(rotAxis(vec3(0,1,0),-yS)*p);
+          float gap=0.035*smoothstep(0.0,0.5,uT);
+          float fN=min(shape(pN),(latOf(pN)-latB(pN)-gap)*30.0);
+          float fS=min(shape(pS),(latB(pS)-gap-latOf(pS))*30.0);
+          float F=max(fN,fS);
+          float land=smoothstep(0.0,0.03,F);
+          float isN=step(fS,fN);
+          vec3 qs=mix(pS,pN,isN);
+          float elev=fbm(qs*7.0);
+          vec3 base=mix(vec3(0.20,0.38,0.17),vec3(0.60,0.50,0.32),smoothstep(0.35,0.78,elev));
+          vec3 tint=mix(vec3(0.80,0.58,0.16),vec3(0.10,0.58,0.64),isN);
+          vec3 landCol=mix(base,tint*(0.55+0.9*elev),smoothstep(0.08,0.55,uT)*0.55);
+          float shallow=smoothstep(-0.16,0.0,F);
+          vec3 oceanCol=mix(vec3(0.012,0.06,0.22),vec3(0.05,0.38,0.55),shallow*0.85);
+          vec3 surf=mix(oceanCol,landCol,land);
+          float lonp=atan(p.z,p.x), latp=latOf(p);
+          float ep=(lonp*lonp)/(1.1*1.1)+(latp*latp)/(1.4*1.4);
+          float bd=(latp-latB(p))/0.09; float band=exp(-bd*bd);
+          float rift=smoothstep(0.02,0.22,uT)*(1.0-smoothstep(0.75,1.0,uT));
+          float pulse=0.65+0.35*sin(uTime*2.6+lonp*9.0);
+          vec3 glow=vec3(1.0,0.36,0.07)*band*(1.0-smoothstep(0.6,1.0,ep))*(1.0-land)*rift*pulse*1.1;
+          vec3 N=normalize(vNormalWorld), L=normalize(uSunDir), V=normalize(cameraPosition-vPosWorld);
+          float sd=dot(N,L); float day=smoothstep(-0.20,0.28,sd);
+          vec3 H=normalize(L+V); float sp=pow(max(dot(N,H),0.0),42.0)*max(sd,0.0)*(1.0-land);
+          float fres=pow(1.0-max(dot(N,V),0.0),3.3);
+          float gr=min(abs(fract(latp/0.2618+0.5)-0.5),abs(fract(lonp/0.2618+0.5)-0.5));
+          float grid=1.0-smoothstep(0.0,0.035,gr);
+          vec3 col=surf*(0.14+0.9*day)+vec3(0.58,0.82,0.98)*sp*0.58+glow+vec3(0.4,0.85,1.0)*grid*0.09*(0.3+day)+vec3(0.08,0.55,1.0)*fres*(0.28+0.65*day);
+          gl_FragColor=vec4(col,uAlpha);
+        }
+`,
+            transparent: true
+        });
+        const pgMesh = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R * 1.004, 96, 96), pgMat);
+        pgMesh.visible = false;
+        earthSpinGroup.add(pgMesh);
+        function pgLabel(text, color) {
+            const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+            const x = c.getContext('2d');
+            x.font = 'bold 58px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+            x.shadowColor = 'rgba(0,0,0,0.9)'; x.shadowBlur = 14; x.fillStyle = color; x.fillText(text, 256, 64);
+            const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
+            sp.scale.set(1.9, 0.475, 1); sp.visible = false; earthSpinGroup.add(sp);
+            return sp;
+        }
+        const pgSpritePan = pgLabel('PANGAEA', '#ffffff');
+        const pgSpriteLau = pgLabel('LAURASIA', '#7ff6ff');
+        const pgSpriteGon = pgLabel('GONDWANALAND', '#ffd27a');
+        const pgAxZ = new THREE.Vector3(0, 0, 1), pgAxY = new THREE.Vector3(0, 1, 0);
+        function pgPlace(sprite, lat, lon, a, w) {
+            sprite.position.set(Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon))
+                .multiplyScalar(EARTH_R * 1.12).applyAxisAngle(pgAxZ, a).applyAxisAngle(pgAxY, w);
+        }
+        function updatePangaea(time) {
+            const a = simState.pangaea;
+            const on = a > 0.01;
+            pgMesh.visible = on;
+            if (!on) { pgSpritePan.visible = pgSpriteLau.visible = pgSpriteGon.visible = false; return; }
+            const u = pgMat.uniforms;
+            u.uT.value = pg.t; u.uAlpha.value = Math.min(1, a); u.uTime.value = time;
+            u.uSunDir.value.copy(sunDir).normalize();
+            const e = pg.t * pg.t * (3 - 2 * pg.t);
+            pgPlace(pgSpritePan, 0.05, 0.0, 0, 0);
+            pgPlace(pgSpriteLau, 0.55, -0.1, 0.42 * e, 0.22 * e);
+            pgPlace(pgSpriteGon, -0.5, -0.1, -0.50 * e, -0.18 * e);
+            const sm = THREE.MathUtils.smoothstep;
+            pgSpritePan.material.opacity = (1 - sm(pg.t, 0.22, 0.42)) * a;
+            pgSpriteLau.material.opacity = pgSpriteGon.material.opacity = sm(pg.t, 0.5, 0.78) * a;
+            pgSpritePan.visible = pgSpritePan.material.opacity > 0.02;
+            pgSpriteLau.visible = pgSpriteGon.visible = pgSpriteLau.material.opacity > 0.02;
+        }
+
+        const pgCard = document.getElementById('pangaea-card');
+        const pgMa = document.getElementById('pg-ma');
+        const pgFill = document.getElementById('pg-fill');
+        const PG_STAGE_T = [0, 0.42, 1];
+        let pgTween = null;
+        function pgRender() {
+            if (!pgCard) return;
+            const st = pg.t < 0.2 ? 1 : (pg.t < 0.72 ? 2 : 3);
+            pgCard.dataset.stage = String(st);
+            pgCard.querySelectorAll('.pg-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.stage === String(st))));
+            if (pgMa) pgMa.textContent = Math.round(250 - 120 * pg.t) + ' million yrs ago';
+            if (pgFill) pgFill.style.width = (pg.t * 100).toFixed(1) + '%';
+        }
+        function pgGo(target, dur, delay) {
+            if (pgTween) pgTween.kill();
+            pgTween = gsap.to(pg, { t: target, duration: dur, delay: delay || 0, ease: 'power1.inOut', onUpdate: pgRender });
+        }
+        if (pgCard) {
+            pgCard.querySelectorAll('.pg-tab').forEach(b => b.addEventListener('click', () => pgGo(PG_STAGE_T[Number(b.dataset.stage) - 1], 2.6)));
+            const playBtn = document.getElementById('pg-play');
+            if (playBtn) playBtn.addEventListener('click', () => { pg.t = 0; pgRender(); pgGo(1, 12, 0.4); });
+        }
+        function syncPangaea(show) {
+            if (!pgCard) return;
+            if (show && pgCard.hidden) { pg.t = 0; pgRender(); pgGo(1, 12, 1.8); }
+            if (!show && pgTween) pgTween.kill();
+            pgCard.hidden = !show;
+        }
         const globeTooltip = document.getElementById('globe-tooltip');
 
         function updateHUD(idx) {
@@ -2209,6 +2373,7 @@
                     elTitle.textContent = ch.title;
                     elBody.textContent = ch.body;
                     elCoords.textContent = ch.coords;
+                    syncPangaea(ch.name === 'TECTONICS');
                     ch.tele.forEach(([l, v, u], i) => {
                         document.getElementById(`tele-l${i + 1}`).textContent = l;
                         document.getElementById(`tele-v${i + 1}`).innerHTML = `${v}<span>${u}</span>`;
@@ -2267,6 +2432,7 @@
                     elTitle.textContent = 'INDIA // BHARAT';
                     elBody.textContent = 'Spanning from the frozen Himalayan peaks to the Indian Ocean at Kanyakumari—home to 1.44 billion minds, ISRO’s lunar & solar missions, and a luminous digital civilization.';
                     elCoords.textContent = 'GEO.LOCK // 20.5937° N, 78.9629° E';
+                    syncPangaea(false);
                     [
                         ['AREA', '3.287M', 'km²'],
                         ['POPULATION', '1.44B+', 'LIVE'],
@@ -2333,7 +2499,7 @@
 
             // Reset other overlays, ignite India Map Border, Fill, City Beacons & Monument Text!
             gsap.to(simState, {
-                split: 0, lava: 0, tectonic: 0, ice: 0, bio: 0, thermal: 0,
+                split: 0, lava: 0, tectonic: 0, pangaea: 0, ice: 0, bio: 0, thermal: 0,
                 magneto: 0, wind: 0, aurora: 0, debris: 0, comets: 0, seismic: 0,
                 atmoShell: 0, bioParts: 0, axis: 0, rings: 0.3, iss: 0,
                 asteroid: 0, arcs: 0.4, beams: 0, sats: 0.6, moon: 0, tidal: 0,
@@ -2394,7 +2560,7 @@
             });
 
             const zeroAll = {
-                split: 0, lava: 0, tectonic: 0, ice: 0, bio: 0, thermal: 0,
+                split: 0, lava: 0, tectonic: 0, pangaea: 0, ice: 0, bio: 0, thermal: 0,
                 magneto: 0, wind: 0, aurora: 0, debris: 0, comets: 0, seismic: 0,
                 atmoShell: 0, bioParts: 0, axis: 0, rings: 0, iss: 0,
                 asteroid: 0, arcs: 0, beams: 0, sats: 0, moon: 0, tidal: 0,
@@ -2502,6 +2668,12 @@
                 const curr = earthSpinGroup.rotation.y % (Math.PI * 2);
                 const norm = curr > Math.PI ? curr - Math.PI * 2 : (curr < -Math.PI ? curr + Math.PI * 2 : curr);
                 earthSpinGroup.rotation.y = norm + (targetYaw - norm) * 0.08;
+            } else if (simState.pangaea > 0.5 && !isIndiaMode) {
+                // hold the supercontinent facing the camera, with a gentle sway
+                const targetYaw = -Math.PI / 2 + Math.sin(t * 0.35) * 0.12;
+                const curr = earthSpinGroup.rotation.y % (Math.PI * 2);
+                const norm = curr > Math.PI ? curr - Math.PI * 2 : (curr < -Math.PI ? curr + Math.PI * 2 : curr);
+                earthSpinGroup.rotation.y = norm + (targetYaw - norm) * 0.06;
             } else if (!isIndiaMode && !isTransitioning && !isHoveringIndia) {
                 earthSpinGroup.rotation.y += dt * 0.065;
             }
@@ -2519,7 +2691,7 @@
             core3DGroup.visible = showCut;
             layerCalloutsGroup.visible = sp > 0.45;
             atmoMesh.visible = sp < 0.12;
-            indiaGroup.visible = sp < 0.05; // Hide surface border during split-open core chapters
+            indiaGroup.visible = sp < 0.05 && simState.pangaea < 0.05; // Hide surface border during split-open core chapters
 
             if (showCut) {
                 cutFaceMat.uniforms.uTime.value = t;
@@ -2545,6 +2717,7 @@
             skyMat.uniforms.uHeatTint.value = simState.heatTint;
             starMat.uniforms.uTime.value = t;
             sharedEarthUniforms.uTime.value = t;
+            updatePangaea(t);
             sharedEarthUniforms.uCityIntensity.value = simState.cities;
             sharedEarthUniforms.uLavaMix.value = simState.lava;
             sharedEarthUniforms.uTectonicMix.value = simState.tectonic;
